@@ -1,0 +1,33 @@
+image: public.ecr.aws/sam/build-python3.13
+
+variables:
+  AWS_REGION: "ap-south-1"
+  SAM_CLI_TELEMETRY: 0
+
+stages:
+  - build
+  - deploy
+
+before_script:
+  - echo "Verifying AWS SAM installation..."
+  - sam --version
+
+build:
+  stage: build
+  script:
+    - echo "Building the AWS SAM application..."
+    - sam build
+  artifacts:
+    paths:
+      - .aws-sam
+
+deploy:
+  stage: deploy
+  script:
+    - echo "Configuring AWS CLI..."
+    - aws configure set aws_access_key_id $AWS_ACCESS_KEY_ID
+    - aws configure set aws_secret_access_key $AWS_SECRET_ACCESS_KEY
+    - aws configure set region $AWS_REGION
+
+    - echo "Deploying the AWS SAM application..."
+    - sam deploy --stack-name my-sam-app --resolve-s3 --capabilities CAPABILITY_IAM --region $AWS_REGION --no-confirm-changeset
